@@ -37,10 +37,10 @@ export function buildInvitationCalendar(events: readonly InvitationCalendarEvent
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Rithwik and Kalyani//Wedding Invitation//EN",
+    "PRODID:-//Kalyani and Rithwik//Wedding Invitation//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Rithwik & Kalyani Wedding",
+    "X-WR-CALNAME:Kalyani & Rithwik Wedding",
     "X-WR-TIMEZONE:Asia/Kolkata"
   ];
 
@@ -54,7 +54,7 @@ export function buildInvitationCalendar(events: readonly InvitationCalendarEvent
       `SUMMARY:${escapeCalendarText(event.title)}`,
       `DESCRIPTION:${escapeCalendarText(event.description)}`,
       `LOCATION:${escapeCalendarText(event.location)}`,
-      `URL:${event.url}`,
+      ...(event.url ? [`URL:${event.url}`] : []),
       "STATUS:CONFIRMED",
       "TRANSP:OPAQUE",
       "END:VEVENT"

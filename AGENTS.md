@@ -121,11 +121,18 @@ match. **Do not introduce `Math.random()` there** or you will get hydration erro
 
 ## Copy
 
-The invitation is written in the couple's third-person voice throughout and signed
-from them both; it is sent to friends and plus-ones, not whole families. Keep it
-specific and warm rather than generic. Use plain English event names (Haldi,
-Wedding, Reception) rather than transliterating from Telugu. No references to
-alcohol or non-vegetarian food.
+This branch's invitation is written from Kalyani's first-person point of view,
+while making clear that guests are celebrating with both Kalyani and Rithwik. It
+is sent to friends and plus-ones, not whole families. Keep it specific and warm
+rather than generic. Use plain English event names (Haldi, Wedding, Reception)
+rather than transliterating from Telugu. No references to alcohol or
+non-vegetarian food.
+
+Kalyani's Haldi photo, exact Hyderabad address, and map link are required before
+sharing this version's production URL. Never reuse Rithwik's Haldi address or
+map link as a fallback. The RSVP WhatsApp number is configured per deployment
+with `NEXT_PUBLIC_RSVP_WHATSAPP_NUMBER`; confirm it is Kalyani's intended
+contact in the Kalyani Vercel project.
 
 **No em dashes anywhere in guest-facing copy** (this rule is about the site's text,
 not these notes). Recast the sentence or use a comma instead.

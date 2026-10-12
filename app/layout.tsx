@@ -47,15 +47,15 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rithwikandkalyani.c
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Rithwik & Kalyani are getting married",
+  title: "Kalyani & Rithwik's wedding invitation",
   // The date is the thing the guest scratches off, so it must not appear in
   // the link preview. Keep every shareable string free of it.
   description:
-    "We've made a little invitation. Open it and come celebrate with us.",
+    "I've made a little invitation. Open it and come celebrate with us.",
   openGraph: {
-    title: "Rithwik & Kalyani are getting married",
+    title: "Kalyani & Rithwik's wedding invitation",
     description:
-      "We've made a little invitation. Open it and come celebrate with us.",
+      "I've made a little invitation. Open it and come celebrate with us.",
     type: "website",
     images: [
       {
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
         url: "/images/couple/opening-og.jpg",
         width: 848,
         height: 1264,
-        alt: "Rithwik and Kalyani"
+        alt: "Kalyani and Rithwik"
       }
     ]
   }

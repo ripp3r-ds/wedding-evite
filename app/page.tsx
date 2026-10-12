@@ -37,12 +37,14 @@ import { CELEBRATIONS_END } from "../lib/wedding-time";
 const PROGRESS_KEY = "wedding-invitation:progress";
 const LAST_STOP_KEY = "wedding-invitation:last-stop";
 const RSVP_DRAFT_KEY = "wedding-invitation:rsvp-draft";
+const RSVP_WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_RSVP_WHATSAPP_NUMBER?.trim() || "8179622114";
 
 const events = [
   {
     id: "haldi",
     number: "I",
-    title: "Rithwik's Haldi",
+    title: "Kalyani's Haldi",
     telugu: "మంగళ స్నానం",
     day: "28",
     month: "OCTOBER",
@@ -53,13 +55,13 @@ const events = [
     dateTime: "2026-10-28T17:00:00+05:30",
     startUtc: "20261028T113000Z",
     endUtc: "20261028T143000Z",
-    place: "Rithwik's Home, Khammam",
-    map: "https://maps.app.goo.gl/tnUscYRzi9mA4BR2A?g_st=ac",
+    place: "Hyderabad",
+    map: "",
     scene: "haldi",
     artefact: "marigold",
-    note: "Turmeric, marigolds, and cousins with far too many opinions.",
+    note: "I'll be surrounded by turmeric, marigolds, and cousins with far too many opinions.",
     aside: "",
-    rsvpLabel: "Rithwik's Haldi"
+    rsvpLabel: "Kalyani's Haldi"
   },
   {
     id: "wedding",
@@ -168,7 +170,7 @@ function calendarEvent(
 ): InvitationCalendarEvent {
   return {
     id: event.id,
-    title: `Rithwik & Kalyani | ${event.rsvpLabel}`,
+    title: `Kalyani & Rithwik | ${event.rsvpLabel}`,
     description: `${event.note}\nTime shown in India Standard Time.`,
     startUtc: event.startUtc,
     endUtc: event.endUtc,
@@ -261,7 +263,7 @@ function EventCard({
 
       <div className="event-portrait">
         <WeddingPortrait
-          alt={`Rithwik and Kalyani at the ${event.scene}`}
+          alt={`Kalyani and Rithwik at the ${event.scene}`}
           objectPosition="50% 6%"
           scene={event.scene}
           sizes="(max-width: 640px) 72vw, 240px"
@@ -304,20 +306,22 @@ function EventCard({
         <p className="event-place">{event.place}</p>
 
         <div className="event-actions">
-          <a
-            className="map-link"
-            href={event.map}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Find us on the map <ExternalLinkIcon />
-          </a>
+          {event.map ? (
+            <a
+              className="map-link"
+              href={event.map}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Find us on the map <ExternalLinkIcon />
+            </a>
+          ) : null}
           <button
             className="calendar-link"
             onClick={() =>
               downloadInvitationCalendar(
                 [calendarEvent(event)],
-                `rithwik-kalyani-${event.id}.ics`
+                `kalyani-rithwik-${event.id}.ics`
               )
             }
             type="button"
@@ -420,19 +424,21 @@ function RSVPForm({
     const attendanceLines = form.declining
       ? ["Attendance: Sadly, we can't make it"]
       : [
-          `Rithwik's Haldi (Oct 28): ${form.haldi ? "Attending" : "Not attending"}`,
+          `Kalyani's Haldi (Oct 28): ${form.haldi ? "Attending" : "Not attending"}`,
           `Wedding (Oct 29): ${form.wedding ? "Attending" : "Not attending"}`,
           `Reception (Oct 30): ${form.reception ? "Attending" : "Not attending"}`
         ];
     const message = [
-      "Wedding RSVP for Rithwik & Kalyani",
+      "Wedding RSVP for Kalyani & Rithwik",
+      "",
+      "I'd love for you to join us for the celebrations.",
       "",
       `Guest name(s): ${form.guestNames.trim()}`,
       ...attendanceLines,
       `Travel arrival / notes: ${form.travelNotes.trim() || "None"}`
     ].join("\n");
 
-    const url = `https://wa.me/918179622114?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     const whatsappWindow = window.open("", "_blank");
     if (whatsappWindow) {
       whatsappWindow.opener = null;
@@ -516,7 +522,7 @@ function RSVPForm({
 
           {closed ? (
             <div className="rsvp-closed">
-              <p>Rithwik and Kalyani are so grateful you celebrated with them.</p>
+              <p>I'm so grateful you celebrated with us.</p>
             </div>
           ) : (
             <>
@@ -525,7 +531,7 @@ function RSVPForm({
                 onClick={() =>
                   downloadInvitationCalendar(
                     events.map(calendarEvent),
-                    "rithwik-kalyani-all-celebrations.ics"
+                    "kalyani-rithwik-all-celebrations.ics"
                   )
                 }
                 type="button"
@@ -577,7 +583,7 @@ function RSVPForm({
                     <span className="custom-checkbox" aria-hidden="true" />
                     <span>
                       <strong>Sadly, we can&apos;t make it</strong>
-                      <small>Send Rithwik and Kalyani your love</small>
+                      <small>Send us your love.</small>
                     </span>
                   </label>
                 </fieldset>
@@ -640,10 +646,10 @@ function RSVPForm({
         <OrnamentDivider className="footer-rule" />
         <p>
           {closed
-            ? "Rithwik and Kalyani are grateful you were part of their celebration."
+            ? "I'm grateful you were part of our celebration."
             : "Stay late, dance badly, and make it a night we all remember."}
         </p>
-        <small>RITHWIK &amp; KALYANI &middot; OCTOBER 2026</small>
+        <small>KALYANI &amp; RITHWIK &middot; OCTOBER 2026</small>
         <button className="replay-button" onClick={onReplay} type="button">
           Replay invitation
         </button>
