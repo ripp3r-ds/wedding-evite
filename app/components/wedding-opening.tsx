@@ -393,13 +393,13 @@ export function WeddingOpening({
                 WE&apos;RE GETTING MARRIED
               </motion.span>
               <motion.h1 className="announcement-names" variants={riseIn}>
-                Kalyani <i>&amp;</i> Rithwik
+                Rithwik <i>&amp;</i> Kalyani
               </motion.h1>
               <motion.div className="announcement-rule-slot" variants={riseIn}>
                 <OrnamentDivider className="announcement-rule" />
               </motion.div>
               <motion.p className="announcement-blessing" variants={riseIn}>
-                With our families&apos; blessings, please join us.
+                With the blessings of our families and elders
               </motion.p>
             </motion.div>
           )}

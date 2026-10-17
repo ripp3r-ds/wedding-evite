@@ -100,10 +100,10 @@ export function Countdown({
         </p>
         <p className="countdown-message">
           {celebrationsComplete
-            ? "I'm so grateful you celebrated with us."
+            ? "Rithwik and Kalyani are so grateful you celebrated with them."
             : "Today is filled with family, laughter, and blessings."}
         </p>
-        <p className="countdown-date">Kalyani <span>&amp;</span> Rithwik</p>
+        <p className="countdown-date">Rithwik <span>&amp;</span> Kalyani</p>
       </section>
     );
   }

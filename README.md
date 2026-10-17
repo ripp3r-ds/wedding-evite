@@ -1,4 +1,4 @@
-# Kalyani & Rithwik Wedding Invitation
+# Rithwik & Kalyani Wedding Invitation
 
 ## Run locally
 
@@ -6,38 +6,6 @@
 npm install
 npm run dev
 ```
-
-## Deploy both invitations on Vercel
-
-Keep the existing Rithwik invitation project on the `main` production branch.
-For this Kalyani version, create a second Vercel project connected to the same
-GitHub repository, then set that project's **Production Branch** to
-`feature/kalyani_pov`. There is no need to create a `main2` branch.
-
-1. In Vercel, select **Add New → Project** and import `ripp3r-ds/wedding-evite`
-   again. Push `feature/kalyani_pov` to GitHub first if it is not listed as a
-   branch yet. Give this project a distinct name, such as
-   `wedding-evite-kalyani`.
-2. In the new project's **Settings → Git**, set **Production Branch** to
-   `feature/kalyani_pov`. Do not change the existing project's Production
-   Branch from `main`.
-3. In **Settings → Domains**, assign a separate domain or subdomain to this
-   project. A Vercel-provided deployment URL works without a custom domain.
-   The two projects cannot serve the same domain at once.
-4. Set the Kalyani project's environment variables for its production domain:
-   `NEXT_PUBLIC_SITE_URL` must be the Kalyani site's full `https://` origin,
-   and `NEXT_PUBLIC_RSVP_WHATSAPP_NUMBER` must be the intended RSVP number,
-   including country code and digits only. Configure
-   `NEXT_PUBLIC_GOOGLE_SCRIPT_URL` too if this version should log RSVP replies.
-   These settings are per-project, so they do not change Rithwik's site.
-5. Deploy the Kalyani project. New commits pushed to `feature/kalyani_pov` will
-   deploy to its production domain. The same branch appears as a preview in the
-   original project, while `main` remains production for the original project.
-
-Before sharing Kalyani's production URL, replace the Haldi image with her
-approved photo and update the Haldi address and map link in `app/page.tsx`.
-Until the map link is supplied, the Haldi card intentionally omits its map
-button rather than linking guests to Rithwik's location.
 
 ## The opening sequence
 
@@ -50,7 +18,7 @@ attribute on `.landing` in [`wedding-opening.tsx`](./app/components/wedding-open
    as engraved lettering. The seal is the only interactive element.
 2. **`unsealing`** — tapping the seal dissolves the whole sealed panel at once and the paper
    flaps unfold, left leading right.
-3. **`announcing`** — `opening.webp` fades up in the background while the names and the
+3. **`announcing`** — `opening.png` fades up in the background while the names and the
    gold-foil scratch panel ([`scratch-reveal.tsx`](./app/components/scratch-reveal.tsx))
    arrive together. Enter/Space reveals the date without scratching.
 4. **`revealed`** — the date springs in, then a `heroReady` flag mounts the half-length oval
@@ -97,17 +65,14 @@ Loaded with `next/font`: **Cinzel Decorative** (`--font-display`), **Cinzel**
 
 ## Update the couple's portraits
 
-Replace the supplied WebP portraits in `public/images/couple/`:
+Replace the supplied PNGs in `public/images/couple/`:
 
-- `opening.webp`
-- `haldi.webp`
-- `wedding.webp`
-- `reception.webp`
+- `opening.png`
+- `haldi.png`
+- `wedding.png`
+- `reception.png`
 
 The shared [`WeddingPortrait`](./app/components/wedding-portrait.tsx) component maps each scene to its image and renders it in one of three frames via its `variant` prop — `arch` (the landing hero), `medallion` (ceremony cards) or `bleed` (full-bleed backdrop). The opening portrait is preloaded; ceremony portraits are lazy-loaded.
-
-For this version, `haldi.webp` should be replaced with Kalyani's approved Haldi
-photo before the production link is shared.
 
 ## Optional Google Sheets RSVP logging
 
