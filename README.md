@@ -1,4 +1,9 @@
-# Rithwik & Kalyani Wedding Invitation
+# Rithwik & Kalyani
+
+The wedding is over, so the site at `/` is now our **wedding story**: the photographs and
+films from each celebration, with links out to the full Google Photos albums. The original
+invitation is kept, unchanged apart from the retired RSVP and calendar buttons, at
+`/invitation` (the QR code on the keepsake frame points at `/`).
 
 ## Run locally
 
@@ -6,6 +11,65 @@
 npm install
 npm run dev
 ```
+
+Before opening a PR: `npm run lint && npx tsc --noEmit && npm run build`.
+
+## The wedding story (`/`)
+
+[`app/page.tsx`](./app/page.tsx) is the scroll container and the "next chapter" button.
+The chapters are data in [`lib/story-chapters.ts`](./lib/story-chapters.ts): Engagement,
+Kalyani's Haldi, Rithwik's Haldi, The Wedding, Vratham and Reception, followed by a thank-you
+section with the guest photo upload, a wishes box and every album link.
+
+- **Welcome.** [`wedding-opening.tsx`](./app/components/wedding-opening.tsx) runs the same acts and
+  timings as the invitation with `variant="story"`: the date is shown instead of scratched off,
+  a real photograph sits behind it, and [`married-for.tsx`](./app/components/married-for.tsx)
+  counts up from the muhurtham where the invitation counted down to it.
+- **Chapters.** [`story-chapter.tsx`](./app/components/story-chapter.tsx) reuses the invitation's
+  oval portrait frames, scene colours and falling artefacts. Engagement (rose petals, rosewood)
+  and Vratham (mango leaves, green) are new scenes; Haldi, Wedding and Reception are the
+  invitation's own.
+- **Gallery.** [`story-gallery.tsx`](./app/components/story-gallery.tsx) is a justified wall that opens
+  a swipeable lightbox. The row height is a third of the row so two landscape photographs
+  always fit side by side.
+- **Films.** The Engagement and Wedding glimpses play inline
+  ([`story-video.tsx`](./app/components/story-video.tsx)): `preload="none"`, so nothing downloads until
+  the play button is tapped, and the music fades out while a film plays. The long films are
+  links to Google Photos.
+- **Wishes.** [`story-thanks.tsx`](./app/components/story-thanks.tsx) posts wishes to the Apps Script
+  sheet and shows only the ones ticked as approved; see "Wishes" below.
+
+### Updating the photographs and films
+
+Camera originals stay outside the repo. Only the picks are committed.
+
+```bash
+node scripts/contact-sheet.mjs        # browsable picker (HTML) for choosing photos
+# edit scripts/story-photos.json: per chapter, the picks in capture order and one hero
+node scripts/build-story-photos.mjs   # writes public/images/story/** and lib/story-photos.ts
+node scripts/encode-story-videos.mjs  # needs ffmpeg; writes public/videos/** (720p, ~5 MB each)
+```
+
+`lib/story-photos.ts` is generated: it holds each photo's real dimensions so the gallery can
+reserve its space. The link-preview image (`public/images/story/og.jpg`) is also cut by
+`build-story-photos.mjs`. Hero crops are tuned per chapter through `heroPosition` in
+`lib/story-chapters.ts`, against the same 1 / 1.15 oval as the invitation.
+
+### Wishes
+
+Wishes use the invitation's Google Apps Script web app, extended in
+[`scripts/google-apps-script.gs`](./scripts/google-apps-script.gs). Paste the new script in, then
+**deploy a new version of the existing web app** (the URL does not change). Wishes land on a
+`Wishes` sheet that is created on first use, with an `Approved` checkbox per row; the site shows
+only ticked rows, newest first, with up to a minute of caching. A hidden honeypot field, length
+limits and an hourly burst guard keep spam out. If `NEXT_PUBLIC_GOOGLE_SCRIPT_URL` is not set for
+a build, the box shows "opens very soon" and nothing is sent.
+
+## The invitation (`/invitation`)
+
+Everything below describes the invitation, whose landing the story reuses. The event dates
+and the countdown are the invitation's own. After the celebrations the calendar buttons are
+hidden and the RSVP section shows its thank-you state.
 
 ## The opening sequence
 

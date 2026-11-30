@@ -8,12 +8,18 @@ const VOLUME = 0.32;
 const FADE_IN_MS = 1_100;
 const FADE_OUT_MS = 650;
 const MUSIC_START_EVENT = "wedding-invitation-opened";
+const MUSIC_DUCK_EVENT = "wedding-music-duck";
 const MUSIC_PREFERENCE_KEY = "wedding-invitation:music";
 
 type MusicPreference = "playing" | "paused";
 
 export function requestMusicStart() {
   window.dispatchEvent(new Event(MUSIC_START_EVENT));
+}
+
+/** Silences the ambience while a film plays, and brings it back afterwards. */
+export function setMusicDucked(ducked: boolean) {
+  window.dispatchEvent(new CustomEvent(MUSIC_DUCK_EVENT, { detail: ducked }));
 }
 
 /**
@@ -147,12 +153,30 @@ export function MusicToggle() {
       else resume();
     };
 
+    // A film is playing: fade the track out, and bring it back only if it was
+    // the film that interrupted it and the guest had not turned it off.
+    let resumeAfterFilm = false;
+    const duck = (event: Event) => {
+      const ducked = (event as CustomEvent<boolean>).detail;
+      if (ducked) {
+        resumeAfterFilm = !audio.paused;
+        if (resumeAfterFilm) pause(false);
+        return;
+      }
+      if (resumeAfterFilm && preferenceRef.current !== "paused") {
+        resumeAfterFilm = false;
+        void start(false);
+      }
+    };
+
     window.addEventListener(MUSIC_START_EVENT, startFromSeal);
+    window.addEventListener(MUSIC_DUCK_EVENT, duck);
     window.addEventListener("pagehide", suspend);
     window.addEventListener("pageshow", resume);
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       window.removeEventListener(MUSIC_START_EVENT, startFromSeal);
+      window.removeEventListener(MUSIC_DUCK_EVENT, duck);
       window.removeEventListener("pagehide", suspend);
       window.removeEventListener("pageshow", resume);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -160,7 +184,7 @@ export function MusicToggle() {
       cancelFade();
       audio.pause();
     };
-  }, [cancelFade, start]);
+  }, [cancelFade, pause, start]);
 
   function toggle() {
     const audio = audioRef.current;

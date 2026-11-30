@@ -26,7 +26,7 @@ function getTimeLeft(now: number): TimeLeft {
   };
 }
 
-function CountdownUnit({
+export function CountdownUnit({
   label,
   value,
   reducedMotion

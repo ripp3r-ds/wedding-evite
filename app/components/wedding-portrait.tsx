@@ -4,12 +4,19 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 
-export type CoupleScene = "opening" | "haldi" | "wedding" | "reception";
+export type CoupleScene =
+  | "opening"
+  | "haldi"
+  | "wedding"
+  | "reception"
+  | "engagement"
+  | "vratham";
 export type PortraitVariant = "arch" | "medallion" | "bleed" | "oval";
 
 // WebP at the native 848x1264. The PNG originals were ~1.7 MB each, which was
-// most of the page weight on a phone; see scripts/optimize-images.mjs.
-const portraits: Record<CoupleScene, string> = {
+// most of the page weight on a phone; see scripts/optimize-images.mjs. These
+// illustrations belong to the invitation; the story passes its own `src`.
+const portraits: Partial<Record<CoupleScene, string>> = {
   opening: "/images/couple/opening.webp",
   haldi: "/images/couple/haldi.webp",
   wedding: "/images/couple/wedding.webp",
@@ -25,6 +32,7 @@ export function WeddingPortrait({
   variant = "arch",
   float = true,
   sizes,
+  src,
   zoom = 1
 }: {
   scene: CoupleScene;
@@ -35,10 +43,13 @@ export function WeddingPortrait({
   variant?: PortraitVariant;
   float?: boolean;
   sizes?: string;
+  /** Overrides the scene's illustrated portrait, e.g. with a real photograph. */
+  src?: string;
   /** Scales the photo inside its frame, anchored to the top, to crop in on faces. */
   zoom?: number;
 }) {
-  const [imageAvailable, setImageAvailable] = useState(true);
+  const imageSrc = src ?? portraits[scene];
+  const [imageAvailable, setImageAvailable] = useState(Boolean(imageSrc));
   const portraitRef = useRef<HTMLDivElement>(null);
   const inView = useInView(portraitRef, { once: false, margin: "-10% 0px" });
   const reducedMotion = useReducedMotion();
@@ -69,7 +80,7 @@ export function WeddingPortrait({
             sizes ??
             (preload ? "(max-width: 640px) 92vw, 460px" : "(max-width: 640px) 60vw, 320px")
           }
-          src={portraits[scene]}
+          src={imageSrc ?? ""}
           style={
             zoom === 1
               ? { objectPosition }
