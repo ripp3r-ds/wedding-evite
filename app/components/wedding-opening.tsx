@@ -8,6 +8,7 @@ import {
   useReducedMotion
 } from "framer-motion";
 import { Countdown } from "./countdown";
+import { MarriedFor } from "./married-for";
 import { ScratchReveal } from "./scratch-reveal";
 import { WeddingPortrait } from "./wedding-portrait";
 import { WaxSeal } from "./wax-seal";
@@ -116,14 +117,24 @@ export function WeddingOpening({
   onAnnouncement,
   onInvitationOpen,
   onJourneyReady,
-  resumeRevealed = false
+  resumeRevealed = false,
+  variant = "invitation",
+  backdropSrc
 }: {
   guestName?: string;
   onAnnouncement: () => void;
   onInvitationOpen: () => void;
   onJourneyReady: () => void;
   resumeRevealed?: boolean;
+  /**
+   * "story" is the post-wedding welcome: the same acts and timings, but the
+   * date is shown rather than scratched off, the countdown counts up, and the
+   * backdrop is a real photograph that stays faintly behind the date.
+   */
+  variant?: "invitation" | "story";
+  backdropSrc?: string;
 }) {
+  const story = variant === "story";
   const [act, setAct] = useState<Act>("sealed");
   // Held back so the countdown arrives after the save-the-date panel has
   // finished building itself around the uncovered number.
@@ -162,6 +173,17 @@ export function WeddingOpening({
   }, [act, onAnnouncement]);
 
   useEffect(() => {
+    // With nothing to scratch, the announcement hands over to the reveal on
+    // its own once the blessing has finished rising (~2.3s after it mounts).
+    if (!story || act !== "announcing") return;
+    const timeout = window.setTimeout(
+      () => setAct("revealed"),
+      reduced ? 600 : 3600
+    );
+    return () => window.clearTimeout(timeout);
+  }, [story, act, reduced]);
+
+  useEffect(() => {
     if (heroReady) onJourneyReady();
   }, [heroReady, onJourneyReady]);
 
@@ -183,9 +205,51 @@ export function WeddingOpening({
     window.setTimeout(() => setAct("revealed"), reduced ? 0 : 760);
   }, [reduced]);
 
+  const dateHero = (
+    <motion.div
+      className="date-hero"
+      ref={dateHeroRef}
+      tabIndex={-1}
+      // No entrance of its own. The rules, the label and the Telugu
+      // line hold their final positions from the start so the date
+      // never shifts; they just fade up once the foil is gone.
+      initial={false}
+      animate={revealed || reduced ? "shown" : "hidden"}
+      variants={{
+        hidden: {},
+        shown: {
+          transition: { delayChildren: 0.3, staggerChildren: 0.2 }
+        }
+      }}
+    >
+      <motion.span
+        aria-hidden="true"
+        className="date-hero-rules"
+        variants={dateRulesOut}
+      />
+      <motion.span className="date-hero-label" variants={dateLabelOut}>
+        {story ? "MARRIED ON" : "SAVE THE DATE"}
+      </motion.span>
+      <time className="date-hero-date" dateTime="2026-10-29">
+        <span className="date-hero-day">29</span>
+        <span className="date-hero-rest">
+          <span className="date-hero-month">OCTOBER</span>
+          <span className="date-hero-year">2026</span>
+        </span>
+      </time>
+      <motion.span
+        className="date-hero-telugu"
+        lang="te"
+        variants={dateTeluguOut}
+      >
+        వివాహ శుభముహూర్తం
+      </motion.span>
+    </motion.div>
+  );
+
   return (
     <section
-      aria-label="Wedding invitation"
+      aria-label={story ? "Welcome to our wedding story" : "Wedding invitation"}
       className="landing"
       data-active={inView ? "true" : "false"}
       data-act={act}
@@ -220,7 +284,7 @@ export function WeddingOpening({
           className="landing-photo"
           initial={false}
           animate={{
-            opacity: announced && !revealed ? 0.92 : 0,
+            opacity: announced && !revealed ? 0.92 : revealed && story ? 0.3 : 0,
             scale: announced ? 1 : 1.04
           }}
           transition={
@@ -236,10 +300,11 @@ export function WeddingOpening({
           <WeddingPortrait
             alt=""
             float={false}
-            objectPosition="50% 18%"
+            objectPosition={story ? "50% 30%" : "50% 18%"}
             preload
             scene="opening"
-            sizes="100vw"
+            sizes={story ? "(max-width: 640px) 100vw, 440px" : "100vw"}
+            src={story ? backdropSrc : undefined}
             variant="bleed"
           />
         </motion.div>
@@ -350,14 +415,21 @@ export function WeddingOpening({
                   transition={{ duration: reduced ? 0.2 : 0.6, ease: EASE }}
                 >
                   <KalashamMark className="landing-crest" />
-                  <span className="landing-telugu-crest" lang="te">శుభలేఖ</span>
-                  <span className="landing-invited">You are invited</span>
-                  {guestName ? (
+                  <span className="landing-telugu-crest" lang="te">
+                    {story ? "స్వాగతం" : "శుభలేఖ"}
+                  </span>
+                  <span className="landing-invited">
+                    {story ? "Welcome" : "You are invited"}
+                  </span>
+                  {story ? (
+                    <span className="landing-guest-name">Our wedding story</span>
+                  ) : guestName ? (
                     <span className="landing-guest-name">{guestName}</span>
                   ) : null}
                 </motion.div>
 
                 <WaxSeal
+                  label={story ? "Open our wedding story" : undefined}
                   opened={flapsOpen}
                   onOpen={() => {
                     onInvitationOpen();
@@ -390,7 +462,7 @@ export function WeddingOpening({
               }}
             >
               <motion.span className="announcement-kicker" variants={riseIn}>
-                WE&apos;RE GETTING MARRIED
+                {story ? "WE GOT MARRIED" : "WE'RE GETTING MARRIED"}
               </motion.span>
               <motion.h1 className="announcement-names" variants={riseIn}>
                 Rithwik <i>&amp;</i> Kalyani
@@ -422,52 +494,20 @@ export function WeddingOpening({
                 ease: EASE
               }}
             >
-              <ScratchReveal
-                active={act === "announcing"}
-                autoReveal={reduced}
-                onRevealed={handleScratched}
-                revealed={resumeRevealed}
-              >
-                <motion.div
-                  className="date-hero"
-                  ref={dateHeroRef}
-                  tabIndex={-1}
-                  // No entrance of its own. The rules, the label and the Telugu
-                  // line hold their final positions from the start so the date
-                  // never shifts; they just fade up once the foil is gone.
-                  initial={false}
-                  animate={revealed || reduced ? "shown" : "hidden"}
-                  variants={{
-                    hidden: {},
-                    shown: {
-                      transition: { delayChildren: 0.3, staggerChildren: 0.2 }
-                    }
-                  }}
+              {story ? (
+                <div className="scratch-card is-scratched">
+                  <div className="scratch-face">{dateHero}</div>
+                </div>
+              ) : (
+                <ScratchReveal
+                  active={act === "announcing"}
+                  autoReveal={reduced}
+                  onRevealed={handleScratched}
+                  revealed={resumeRevealed}
                 >
-                  <motion.span
-                    aria-hidden="true"
-                    className="date-hero-rules"
-                    variants={dateRulesOut}
-                  />
-                  <motion.span className="date-hero-label" variants={dateLabelOut}>
-                    SAVE THE DATE
-                  </motion.span>
-                  <time className="date-hero-date" dateTime="2026-10-29">
-                    <span className="date-hero-day">29</span>
-                    <span className="date-hero-rest">
-                      <span className="date-hero-month">OCTOBER</span>
-                      <span className="date-hero-year">2026</span>
-                    </span>
-                  </time>
-                  <motion.span
-                    className="date-hero-telugu"
-                    lang="te"
-                    variants={dateTeluguOut}
-                  >
-                    వివాహ శుభముహూర్తం
-                  </motion.span>
-                </motion.div>
-              </ScratchReveal>
+                  {dateHero}
+                </ScratchReveal>
+              )}
             </motion.div>
           )}
 
@@ -482,7 +522,11 @@ export function WeddingOpening({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduced ? 0 : 1.1, ease: EASE }}
             >
-              <Countdown active={inView} variant="journey" />
+              {story ? (
+                <MarriedFor active={inView} />
+              ) : (
+                <Countdown active={inView} variant="journey" />
+              )}
             </motion.div>
           )}
         </div>

@@ -1636,7 +1636,9 @@ canvas:focus-visible {
 @media (max-width: 640px) {
   .artefact-layer-marigold .artefact:nth-child(n+13),
   .artefact-layer-thalambralu .artefact:nth-child(n+27),
-  .artefact-layer-diya .artefact:nth-child(n+12) {
+  .artefact-layer-diya .artefact:nth-child(n+12),
+  .artefact-layer-petal .artefact:nth-child(n+11),
+  .artefact-layer-leaf .artefact:nth-child(n+9) {
     display: none;
   }
 }
@@ -1644,13 +1646,17 @@ canvas:focus-visible {
 @media (max-width: 420px) {
   .artefact-layer-marigold .artefact:nth-child(n+11),
   .artefact-layer-thalambralu .artefact:nth-child(n+21),
-  .artefact-layer-diya .artefact:nth-child(n+10) {
+  .artefact-layer-diya .artefact:nth-child(n+10),
+  .artefact-layer-petal .artefact:nth-child(n+9),
+  .artefact-layer-leaf .artefact:nth-child(n+7) {
     display: none;
   }
 }
 
 .artefact-layer-marigold .artefact,
-.artefact-layer-thalambralu .artefact {
+.artefact-layer-thalambralu .artefact,
+.artefact-layer-petal .artefact,
+.artefact-layer-leaf .artefact {
   animation-name: artefact-fall;
 }
 
@@ -1749,6 +1755,27 @@ canvas:focus-visible {
   --accent-soft: rgba(247, 207, 132, .9);
 }
 
+/* The story's two extra chapters. Engagement is rosewood and rose gold, taken
+   from the pink florals and her saree; vratham is mango-leaf green, the
+   toranam hung over every threshold that morning. */
+.event-stop[data-scene="engagement"] {
+  --scene-veil: linear-gradient(170deg, #5b1636 0%, #3d0f26 45%, #220815 100%);
+  --scene-glow:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 190, 170, .26), transparent 52%),
+    radial-gradient(ellipse at 84% 80%, rgba(214, 84, 120, .22), transparent 55%);
+  --accent: #f3c3a4;
+  --accent-soft: rgba(243, 195, 164, .9);
+}
+
+.event-stop[data-scene="vratham"] {
+  --scene-veil: linear-gradient(170deg, #134238 0%, #0d2f29 45%, #081c19 100%);
+  --scene-glow:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 214, 140, .24), transparent 52%),
+    radial-gradient(ellipse at 16% 82%, rgba(98, 168, 90, .2), transparent 55%);
+  --accent: #f0cf88;
+  --accent-soft: rgba(240, 207, 136, .9);
+}
+
 .event-portrait {
   position: relative;
   z-index: 5;
@@ -1842,6 +1869,30 @@ canvas:focus-visible {
 .event-stop[data-scene="reception"] .event-portrait::after {
   inset: -3px;
   border: 1px solid rgba(158, 140, 255, .45);
+}
+
+/* engagement: a single rose-gold ring with a soft blush behind it */
+.event-stop[data-scene="engagement"] .event-portrait::before {
+  inset: -8px;
+  border: 2px solid rgba(243, 195, 164, .85);
+  box-shadow: 0 0 28px rgba(240, 130, 150, .38);
+}
+
+.event-stop[data-scene="engagement"] .event-portrait::after {
+  inset: -3px;
+  border: 1px solid rgba(255, 226, 210, .5);
+}
+
+/* vratham: a rope of mango leaves, drawn as a dashed green ring */
+.event-stop[data-scene="vratham"] .event-portrait::before {
+  inset: -10px;
+  border: 6px dashed #5f9f4e;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+}
+
+.event-stop[data-scene="vratham"] .event-portrait::after {
+  inset: -3px;
+  border: 1px solid rgba(240, 207, 136, .6);
 }
 
 /* the single diya perched on the rim of the reception oval */
@@ -2618,6 +2669,508 @@ canvas:focus-visible {
 
 .replay-button:hover {
   color: var(--gold-pale);
+}
+
+a.replay-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ================================================= STORY CHAPTERS */
+
+/* Everything under a chapter's card: the film, the photographs and the links
+   out. Wider than the card so the photographs have room, and above the scene
+   wash and its frame (0 and 1). */
+.chapter-body {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: min(100%, 30rem);
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.story-video {
+  margin: 0;
+}
+
+.story-video-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(216, 174, 85, .6);
+  border-radius: 6px;
+  background: #120508;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .5),
+    0 0 0 4px rgba(58, 15, 22, .7),
+    0 0 0 5px rgba(216, 174, 85, .35);
+}
+
+.story-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-video-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 0;
+  background: linear-gradient(180deg, rgba(18, 5, 10, .08), rgba(18, 5, 10, .5));
+  color: var(--gold-pale);
+  cursor: pointer;
+}
+
+.story-video-play-disc {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border: 1px solid var(--gold-light);
+  border-radius: 50%;
+  background: rgba(38, 10, 16, .72);
+  box-shadow: 0 0 30px rgba(216, 174, 85, .35);
+  transition: transform .2s ease, background-color .2s ease;
+}
+
+.story-video-play-disc svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--gold-light);
+}
+
+.story-video-play:hover .story-video-play-disc {
+  transform: scale(1.06);
+  background: rgba(94, 27, 36, .85);
+}
+
+.story-video-play-label {
+  font-family: var(--font-label-stack);
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .7);
+}
+
+.story-video figcaption {
+  margin-top: .55rem;
+  color: rgba(247, 230, 180, .72);
+  font-size: .92rem;
+  font-style: italic;
+  text-align: center;
+}
+
+/* A justified wall: every row is the same height and each photograph takes a
+   share of the width in proportion to its shape, so portraits and landscapes
+   sit together with no gaps. The trailing pseudo-element soaks up the spare
+   width so a short last row keeps its natural size. */
+.story-gallery {
+  /* A third of the row, less the gap: two landscape photographs (1.5 : 1) always
+     fit side by side, so no tile is stretched wide and cropped. The width
+     mirrors .chapter-body: the viewport less the section padding, capped. */
+  --gallery-row: calc((min(100vw - 2.3rem, 30rem) - .4rem) / 3.1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-gallery::after {
+  flex-grow: 10000;
+  content: "";
+}
+
+.story-gallery-item {
+  position: relative;
+  height: var(--gallery-row);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(216, 174, 85, .38);
+  border-radius: 3px;
+  background: #1c0a10;
+}
+
+.story-gallery-item button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.story-gallery-item img {
+  object-fit: cover;
+  transition: transform .5s var(--ease-silk);
+}
+
+.story-gallery-item button:hover img {
+  transform: scale(1.04);
+}
+
+.chapter-links {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  margin: .4rem auto 0;
+  width: min(100%, 22rem);
+}
+
+.chapter-link {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .55rem 1rem;
+  border: 1px solid rgba(216, 174, 85, .55);
+  background: rgba(247, 230, 180, .06);
+  color: var(--gold-light);
+  cursor: pointer;
+  font-family: var(--font-label-stack);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform .2s ease, filter .2s ease, background-color .2s ease;
+}
+
+.chapter-link:hover {
+  background: rgba(247, 230, 180, .12);
+}
+
+.chapter-link-primary {
+  border-color: var(--gold-light);
+  background: linear-gradient(135deg, #e4bd63, #b98a3c);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .3);
+  color: #3a0f16;
+}
+
+.chapter-link-primary:hover {
+  background: linear-gradient(135deg, #e4bd63, #b98a3c);
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+
+.chapter-link:active {
+  transform: scale(.985);
+}
+
+.chapter-link:disabled {
+  cursor: progress;
+  filter: saturate(.7);
+}
+
+.chapter-link .map-link-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ------------------------------------------------------------- lightbox */
+
+.lightbox {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 3, 7, .96);
+  color: var(--gold-pale);
+}
+
+.lightbox-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(.6rem, env(safe-area-inset-top)) 1rem .4rem;
+}
+
+.lightbox-count {
+  font-family: var(--font-label-stack);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+
+.lightbox-close,
+.lightbox-nav {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(216, 174, 85, .5);
+  border-radius: 50%;
+  background: rgba(38, 10, 16, .7);
+  color: var(--gold-light);
+  cursor: pointer;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.lightbox-nav:disabled {
+  opacity: .25;
+  cursor: default;
+}
+
+.lightbox-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 .25rem max(.5rem, env(safe-area-inset-bottom));
+  touch-action: pan-y;
+}
+
+.lightbox-image {
+  object-fit: contain;
+  user-select: none;
+}
+
+.lightbox-nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-prev { left: .5rem; }
+.lightbox-next { right: .5rem; }
+
+/* Swiping is the way to move on a phone; the arrows would sit over faces. */
+@media (pointer: coarse) {
+  .lightbox-nav {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------ thank you and wishes */
+
+.story-thanks .mandap-body {
+  padding-bottom: 1.8rem;
+}
+
+.thanks-note {
+  position: relative;
+  z-index: 1;
+  max-width: 24rem;
+  margin: .2rem auto 0;
+  color: rgba(248, 238, 214, .9);
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.thanks-signature {
+  position: relative;
+  z-index: 1;
+  margin: .5rem 0 0;
+  color: var(--gold-pale);
+  font-family: var(--font-script-stack);
+  font-size: clamp(2.2rem, 10vw, 3rem);
+  line-height: 1;
+  text-align: center;
+}
+
+.thanks-signature i {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.thanks-block {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  margin-top: 1.8rem;
+  padding: 1.5rem .2rem 0;
+  border-top: 1px solid rgba(216, 174, 85, .28);
+  text-align: center;
+}
+
+.thanks-block h3 {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-label-stack);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .26em;
+  text-indent: .26em;
+  text-transform: uppercase;
+}
+
+.thanks-block > p {
+  margin: 0;
+  color: rgba(248, 238, 214, .84);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.wish-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.text-field textarea {
+  width: 100%;
+  min-height: 7rem;
+  padding: .7rem .85rem;
+  border: 1px solid rgba(216, 174, 85, .4);
+  background: rgba(247, 230, 180, .07);
+  color: var(--gold-pale);
+  font-family: var(--font-body-stack);
+  font-size: 1rem;
+  letter-spacing: 0;
+  line-height: 1.45;
+  resize: vertical;
+  text-transform: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.text-field textarea:focus {
+  border-color: var(--gold);
+  background: rgba(247, 230, 180, .12);
+}
+
+.text-field textarea::placeholder {
+  color: rgba(247, 230, 180, .45);
+  font-style: italic;
+}
+
+.wish-count {
+  align-self: flex-end;
+  color: rgba(247, 230, 180, .55);
+  font-size: .62rem;
+  letter-spacing: .12em;
+}
+
+/* Off the page rather than display: none, which some bots skip. */
+.wish-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wish-status {
+  margin: 0;
+  color: rgba(247, 230, 180, .72);
+  font-size: .95rem;
+  font-style: italic;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.wish-status[data-state="sent"] {
+  color: var(--gold);
+}
+
+.wish-status[data-state="failed"] {
+  color: #ffd7a8;
+}
+
+.wish-list {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  max-height: 26rem;
+  margin: .4rem 0 0;
+  padding: 0 .1rem 0 0;
+  overflow-y: auto;
+  list-style: none;
+  text-align: left;
+}
+
+.wish-list li {
+  padding: .85rem 1rem;
+  border: 1px solid rgba(216, 174, 85, .28);
+  border-left: 2px solid var(--gold);
+  background: rgba(247, 230, 180, .05);
+}
+
+.wish-list blockquote {
+  margin: 0;
+  color: rgba(248, 238, 214, .92);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.wish-list cite {
+  display: block;
+  margin-top: .4rem;
+  color: var(--gold);
+  font-family: var(--font-label-stack);
+  font-size: .62rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.album-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .4rem .8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album-list a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  color: var(--gold-light);
+  font-family: var(--font-label-stack);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-decoration: underline;
+  text-decoration-color: rgba(216, 174, 85, .44);
+  text-underline-offset: 5px;
+  text-transform: uppercase;
+}
+
+.album-list .map-link-icon {
+  width: .85rem;
+  height: .85rem;
+}
+
+.story-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1.2rem;
+}
+
+.story-footer-links .replay-button {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* =========================================================== keyframes */

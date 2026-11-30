@@ -1,0 +1,109 @@
+{
+  "engagement": {
+    "folder": "Engagement",
+    "hero": "0U7A5666.jpg",
+    "photos": [
+      "0U7A4884.jpg",
+      "0U7A4902.jpg",
+      "0U7A4911.jpg",
+      "0U7A4997.jpg",
+      "0U7A5035.jpg",
+      "0U7A5049.jpg",
+      "0U7A5069.jpg",
+      "0U7A5115.jpg",
+      "0U7A5318.jpg",
+      "0U7A5342.jpg",
+      "0U7A5379.jpg",
+      "0U7A5459.jpg",
+      "0U7A5666.jpg",
+      "0U7A5709.jpg"
+    ]
+  },
+  "haldi-bride": {
+    "folder": "bride making, haldi",
+    "hero": "_ABP6298.JPG",
+    "photos": [
+      "_ABP5923.JPG",
+      "_ABP6018.JPG",
+      "_ABP6024.JPG",
+      "_ABP6054.JPG",
+      "_ABP6126.JPG",
+      "_ABP6135.JPG",
+      "_ABP6298.JPG",
+      "_ABP6378.JPG",
+      "_ABP6435.JPG",
+      "_ABP6477.JPG"
+    ]
+  },
+  "haldi-groom": {
+    "folder": "groom making, haldi",
+    "hero": "0U7A7458.jpg",
+    "photos": [
+      "0U7A6805.jpg",
+      "0U7A6826.jpg",
+      "0U7A6839.jpg",
+      "0U7A7072.jpg",
+      "0U7A7080.jpg",
+      "0U7A7458.jpg",
+      "0U7A7542.jpg",
+      "0U7A7584.jpg",
+      "0U7A7606.jpg",
+      "0U7A7838.jpg",
+      "0U7A8321.jpg"
+    ]
+  },
+  "wedding": {
+    "folder": "wedding",
+    "hero": "0U7A9327.jpg",
+    "photos": [
+      "0U7A8389.jpg",
+      "0U7A8518.jpg",
+      "0U7A8547.jpg",
+      "0U7A8555.jpg",
+      "0U7A8645.jpg",
+      "0U7A8692.jpg",
+      "0U7A8737.jpg",
+      "0U7A8760.jpg",
+      "0U7A9006.jpg",
+      "0U7A9088.jpg",
+      "0U7A9104.jpg",
+      "0U7A9143.jpg",
+      "0U7A9246.jpg",
+      "0U7A9327.jpg",
+      "0U7A9373.jpg"
+    ]
+  },
+  "vratham": {
+    "folder": "Vratham",
+    "hero": "0U7A9418.jpg",
+    "photos": [
+      "0U7A9390.jpg",
+      "0U7A9402.jpg",
+      "0U7A9415.jpg",
+      "0U7A9418.jpg",
+      "0U7A9424.jpg",
+      "0U7A9428.jpg",
+      "0U7A9434.jpg",
+      "0U7A9494.jpg",
+      "0U7A9509.jpg",
+      "0U7A9512.jpg",
+      "0U7A9521.jpg"
+    ]
+  },
+  "reception": {
+    "folder": "reception",
+    "hero": "0U7A0058.jpg",
+    "photos": [
+      "0U7A9632.jpg",
+      "0U7A9656.jpg",
+      "0U7A9669.jpg",
+      "0U7A9683.jpg",
+      "0U7A9920.jpg",
+      "0U7A9995.jpg",
+      "0U7A0031.jpg",
+      "0U7A0034.jpg",
+      "0U7A0058.jpg",
+      "0U7A0172.jpg"
+    ]
+  }
+}

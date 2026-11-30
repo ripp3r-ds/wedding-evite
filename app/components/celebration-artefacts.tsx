@@ -3,7 +3,7 @@
 import { useMemo, useRef, type CSSProperties } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 
-export type ArtefactKind = "marigold" | "thalambralu" | "diya";
+export type ArtefactKind = "marigold" | "thalambralu" | "diya" | "petal" | "leaf";
 
 type Artefact = {
   id: number;
@@ -40,8 +40,54 @@ const presets: Record<
   thalambralu: { count: 44, size: [7, 15], duration: [5, 9.5], rises: false },
   // Still the slowest and largest of the three, so the reception reads
   // contemporary rather than like a second wedding.
-  diya: { count: 16, size: [18, 32], duration: [13, 21], rises: true }
+  diya: { count: 16, size: [18, 32], duration: [13, 21], rises: true },
+  // Rose petals for the engagement and mango leaves for the vratham: both fall
+  // slowly and sparsely, so the story's quieter chapters stay restrained.
+  petal: { count: 16, size: [12, 24], duration: [9, 16], rises: false },
+  leaf: { count: 12, size: [16, 30], duration: [10, 17], rises: false }
 };
+
+function PetalSprite({ tone }: { tone: number }) {
+  const body = tone > 0.66 ? "#f4a6b4" : tone > 0.33 ? "#e8798f" : "#f8c9cf";
+  const vein = tone > 0.66 ? "#d4637c" : tone > 0.33 ? "#c04661" : "#e59aa8";
+
+  return (
+    <svg viewBox="0 0 40 40" fill="none">
+      <path
+        d="M20 3c9 5 15 13 13 22-1.6 7-7.6 12-13 12S8.6 32 7 25C5 16 11 8 20 3Z"
+        fill={body}
+      />
+      <path
+        d="M20 3c9 5 15 13 13 22-1.6 7-7.6 12-13 12 4-8 5-21 0-34Z"
+        fill={vein}
+        opacity=".28"
+      />
+      <path d="M20 6c-1.4 9-1.4 19 0 29" stroke={vein} strokeWidth="1" opacity=".5" />
+    </svg>
+  );
+}
+
+function LeafSprite({ tone }: { tone: number }) {
+  const body = tone > 0.66 ? "#6aa84f" : tone > 0.33 ? "#4f8f3f" : "#8cbf5a";
+  const vein = tone > 0.66 ? "#3f7a34" : "#2f6a2d";
+
+  return (
+    <svg viewBox="0 0 40 40" fill="none">
+      <path
+        d="M20 2c8 6 12 14 12 21 0 8-5 15-12 15S8 31 8 23C8 16 12 8 20 2Z"
+        fill={body}
+      />
+      <path d="M20 4v34" stroke={vein} strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M20 12l-6 5M20 18l7 5M20 24l-6 5M20 30l5 4"
+        stroke={vein}
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity=".6"
+      />
+    </svg>
+  );
+}
 
 function MarigoldSprite({ tone }: { tone: number }) {
   const outer = tone > 0.62 ? "#f7a823" : tone > 0.3 ? "#ef8a1b" : "#f6c23a";
@@ -137,6 +183,8 @@ export function DiyaSprite() {
 function renderSprite(kind: ArtefactKind, tone: number) {
   if (kind === "marigold") return <MarigoldSprite tone={tone} />;
   if (kind === "thalambralu") return <ThalambraluSprite tone={tone} />;
+  if (kind === "petal") return <PetalSprite tone={tone} />;
+  if (kind === "leaf") return <LeafSprite tone={tone} />;
   return <DiyaSprite />;
 }
 

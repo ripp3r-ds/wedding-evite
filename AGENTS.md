@@ -8,26 +8,35 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Working on this invitation
+# Working on this site
 
-A single-page wedding invitation for Rithwik & Kalyani, opened almost entirely on
-phones via a WhatsApp link. **Design mobile-first and check narrow, short viewports
-before anything else.** The intended feel is a posh, traditional South Indian
-(Telugu) invitation card, so err towards restraint and craft over extra effects.
+A single-page wedding site for Rithwik & Kalyani, opened almost entirely on
+phones via a WhatsApp link or the QR code on their keepsake frame. **Design
+mobile-first and check narrow, short viewports before anything else.** The
+intended feel is a posh, traditional South Indian (Telugu) invitation card, so
+err towards restraint and craft over extra effects.
+
+The wedding is over. `/` is the **wedding story** (photographs, two inline films,
+links to the Google Photos albums, a wishes box). The original invitation is kept
+at `/invitation`. **`main` auto-deploys to the live URL the QR code points at, so
+work on a branch and never push to `main` without being asked.**
 
 `README.md` documents what the site *does*. This file covers what tends to go wrong
 when changing it.
 
 ## Shape of the code
 
-Everything renders from three files plus a handful of presentational components:
-
-- `app/page.tsx` — the event data array, the ceremony cards, the RSVP form, the
-  scroll container and the keep-scrolling button.
-- `app/components/wedding-opening.tsx` — the landing act state machine.
-- `app/globals.css` — the entire visual system, hand-written, ~2000 lines. Add
+- `app/page.tsx` — the story: scroll container, locked-until-welcome gate, the
+  "next chapter" button. Chapter data lives in `lib/story-chapters.ts`.
+- `app/invitation/page.tsx` — the original invitation (event array, ceremony cards,
+  RSVP form, scroll container). Its metadata is in `app/invitation/layout.tsx`.
+- `app/components/wedding-opening.tsx` — the landing act state machine, shared by
+  both pages (`variant="story"` for the story).
+- `app/components/story-*.tsx`, `married-for.tsx` — chapter cards, gallery and
+  lightbox, inline video, thank-you and wishes, the count-up.
+- `app/globals.css` — the entire visual system, hand-written, ~3000 lines. Add
   styles here, in the existing commented section that matches (`act 1: the seal`,
-  `portraits`, `the card`, …).
+  `portraits`, `the card`, `STORY CHAPTERS`, …).
 
 Tailwind v4 is imported at the top of `globals.css`, but the project does not style
 with utility classes — every component uses semantic class names resolved in that
@@ -56,6 +65,41 @@ Act timings are tuned against each other — the door-flap swing, the seal fade-
 and the `unsealing → announcing` timeout overlap on purpose so text starts rising
 while the doors are still moving. Changing one in isolation usually reintroduces
 dead air after the tap. The user is sensitive to this; retime as a set.
+
+`variant="story"` keeps every one of those timings and replaces only the scratch
+step: the date panel is the same `.scratch-card.is-scratched` markup without a
+canvas, and `announcing → revealed` fires on a 3.6s timer (long enough for the
+blessing to finish rising) instead of on the scratch. It also swaps the countdown
+for `MarriedFor`, which reuses the countdown's classes, and leaves the backdrop
+photo at 0.3 opacity behind the date instead of dissolving it.
+
+## The story page
+
+- **Real photographs, generated data.** Photos come from `scripts/story-photos.json`
+  through `scripts/build-story-photos.mjs`, which writes `public/images/story/**`
+  and `lib/story-photos.ts`. Never edit the generated file by hand. Camera
+  originals (15 GB) stay out of the repo, and sharp strips their EXIF/GPS.
+- **Hero crops.** Each chapter's `heroPosition` is derived against the same 1 / 1.15
+  oval and the same `f`/`t`/`W` maths below, with `zoom` left at 1. Portrait heroes
+  (2:3) show ~77% of their height and all of their width, so only the vertical value
+  matters. Landscape heroes (wedding, vratham, reception) show ~58% of their width,
+  so the horizontal value centres the couple and the vertical is irrelevant. Redo the
+  numbers when a hero changes.
+- **Gallery rows.** `.story-gallery` is a justified flex wall. `--gallery-row` is
+  `(min(100vw - 2.3rem, 30rem) - .4rem) / 3.1`, which guarantees two landscape photos
+  share a row; a fixed larger height makes them wrap one per row and stretch into wide
+  crops. If the section padding or `.chapter-body` width changes, change it too.
+- **Films.** Only the Engagement and Wedding glimpses are self-hosted (720p, ~5 MB,
+  `preload="none"`, poster frame). Anything longer links out to Google Photos. Do not
+  commit the 4K originals. Playing a film calls `setMusicDucked(true)`; leaving the
+  chapter pauses it.
+- **Wishes** post to the Apps Script web app and are shown only once ticked in the
+  sheet. Spam control is a honeypot, length limits and a server-side burst guard.
+  Without `NEXT_PUBLIC_GOOGLE_SCRIPT_URL` the box degrades to a message.
+- **Chapters are `as const`** in `lib/story-chapters.ts` and `photoId` must be a key
+  of `storyPhotos`. A chapter's `scene` must exist as `.event-stop[data-scene]` in
+  the CSS, and its `artefact` as an `ArtefactKind`. Haldi is two chapters sharing the
+  `haldi` scene.
 
 ## Portrait cropping (the recurring trap)
 
@@ -103,9 +147,9 @@ match. **Do not introduce `Math.random()` there** or you will get hydration erro
 
 ## Constraints that will bite
 
-- The `events` array in `page.tsx` must stay `as const`, and the ids must stay
-  `haldi` / `wedding` / `reception` — `RsvpState` keys and `form[event.id]` indexing
-  depend on the literal types.
+- The `events` array in `app/invitation/page.tsx` must stay `as const`, and the ids
+  must stay `haldi` / `wedding` / `reception` — `RsvpState` keys and `form[event.id]`
+  indexing depend on the literal types.
 - `.invitation-scroller[data-locked="true"]` is what keeps guests on the landing
   until the date is revealed. It needs both `overflow-y: hidden` and
   `touch-action: none`; dropping the latter lets touch devices scroll past the gate.
@@ -121,9 +165,10 @@ match. **Do not introduce `Math.random()` there** or you will get hydration erro
 
 ## Copy
 
-The invitation is written in the couple's third-person voice throughout and signed
-from them both; it is sent to friends and plus-ones, not whole families. Keep it
-specific and warm rather than generic. Use plain English event names (Haldi,
+The story is written in the couple's voice and signed from them both; the
+invitation at `/invitation` stays in its original third-person voice. Keep it
+specific and warm rather than generic, and do not invent facts about the day.
+Use plain English event names (Haldi,
 Wedding, Reception) rather than transliterating from Telugu. No references to
 alcohol or non-vegetarian food.
 

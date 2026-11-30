@@ -83,10 +83,12 @@ function SealMonogram() {
 
 export function WaxSeal({
   opened,
-  onOpen
+  onOpen,
+  label = "Open the wedding invitation"
 }: {
   opened: boolean;
   onOpen: () => void;
+  label?: string;
 }) {
   const reducedMotion = useReducedMotion();
   // The seal lives inside an AnimatePresence child that unmounts on the very
@@ -131,7 +133,7 @@ export function WaxSeal({
       </motion.div>
 
       <motion.button
-        aria-label="Open the wedding invitation"
+        aria-label={label}
         className="wax-seal"
         disabled={!sealed}
         onClick={() => {
