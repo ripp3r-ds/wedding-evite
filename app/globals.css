@@ -1776,6 +1776,144 @@ canvas:focus-visible {
   --accent-soft: rgba(240, 207, 136, .9);
 }
 
+/* The story sits on one fixed photograph at a time: the current chapter's,
+   tinted in that chapter's colour and shaded so the cards stay legible. The
+   chapters themselves are transparent and scroll over it, and the photographs
+   crossfade as the guest moves from one chapter to the next, so there is no
+   colour seam to cross. The invitation keeps its printed paper scenes. */
+.story-chapter,
+.story-thanks {
+  --story-night: #0b0608;
+}
+
+.story-chapter {
+  padding-top: clamp(2.5rem, 8dvh, 4.5rem);
+  padding-bottom: 4.5rem;
+}
+
+.story-chapter::before,
+.story-thanks::before,
+.story-chapter::after,
+.story-thanks::after {
+  content: none;
+}
+
+.story-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0608;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+.story-backdrop[data-visible="true"] {
+  opacity: 1;
+}
+
+.story-backdrop ~ .invitation-scroller {
+  position: relative;
+  z-index: 1;
+}
+
+.story-backdrop-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.story-backdrop-layer[data-active="true"] {
+  opacity: 1;
+}
+
+/* Settles from a slight zoom as it arrives: one transform, run once. */
+.story-backdrop-image {
+  object-fit: cover;
+  filter: saturate(.85) contrast(1.05);
+  transform: scale(1.08);
+  transition: transform 9s cubic-bezier(.22, 1, .36, 1);
+}
+
+.story-backdrop-layer[data-active="true"] .story-backdrop-image {
+  transform: scale(1);
+}
+
+/* The colour is multiplied into the photograph rather than laid over it, so
+   the picture keeps its light and shade and only takes on the hue. */
+.story-backdrop-layer::after {
+  position: absolute;
+  inset: 0;
+  background: var(--tint, #b8484e);
+  mix-blend-mode: multiply;
+  content: "";
+}
+
+.story-backdrop-layer[data-scene="engagement"] { --tint: #c2577e; }
+.story-backdrop-layer[data-scene="haldi"] { --tint: #d09a2c; }
+.story-backdrop-layer[data-scene="wedding"] { --tint: #b8343f; }
+.story-backdrop-layer[data-scene="vratham"] { --tint: #5a9a64; }
+.story-backdrop-layer[data-scene="reception"] { --tint: #7d70d8; }
+
+/* Shade at the top and bottom of the screen, and a soft vignette, over
+   whichever photograph is showing. */
+.story-backdrop::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(11, 6, 8, .7) 0%,
+      rgba(11, 6, 8, .3) 22%,
+      rgba(11, 6, 8, .25) 58%,
+      rgba(11, 6, 8, .78) 100%
+    ),
+    radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(11, 6, 8, .55) 100%);
+  content: "";
+}
+
+/* How far through the story the guest is, in place of a next button. */
+.story-progress {
+  position: fixed;
+  z-index: 42;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+  box-shadow: 0 0 10px rgba(247, 230, 180, .45);
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+.story-chapter .event-portrait {
+  /* Larger than the invitation's oval: here the photograph is the point. The
+     82.8vw cap is 72vw x 1.15, so the width limit never bends the ratio. */
+  height: min(clamp(12.5rem, 36dvh, 19rem), 82.8vw);
+}
+
+/* The chapter's own colour shows through the card, which the blurred wash
+   behind it keeps legible without a backdrop-filter. */
+.story-chapter .event-card {
+  border-color: rgba(247, 230, 180, .3);
+  border-radius: 14px;
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse at 50% 0%, rgba(247, 230, 180, .12), transparent 60%),
+    linear-gradient(170deg, rgba(24, 9, 14, .7), rgba(12, 5, 9, .82));
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, .45),
+    inset 0 0 0 5px rgba(216, 174, 85, .06),
+    inset 0 1px 0 rgba(255, 236, 198, .18);
+}
+
+.story-thanks .mandap-body {
+  background:
+    var(--paper-grain),
+    linear-gradient(176deg, rgba(46, 13, 19, .76), rgba(18, 7, 11, .86));
+}
+
 .event-portrait {
   position: relative;
   z-index: 5;
@@ -2699,13 +2837,10 @@ a.replay-button {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border: 1px solid rgba(216, 174, 85, .6);
-  border-radius: 6px;
+  border: 1px solid rgba(247, 230, 180, .28);
+  border-radius: 12px;
   background: #120508;
-  box-shadow:
-    0 18px 44px rgba(0, 0, 0, .5),
-    0 0 0 4px rgba(58, 15, 22, .7),
-    0 0 0 5px rgba(216, 174, 85, .35);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .55);
 }
 
 .story-video video {
@@ -2769,36 +2904,31 @@ a.replay-button {
   text-align: center;
 }
 
-/* A justified wall: every row is the same height and each photograph takes a
-   share of the width in proportion to its shape, so portraits and landscapes
-   sit together with no gaps. The trailing pseudo-element soaks up the spare
-   width so a short last row keeps its natural size. */
+/* A justified wall. story-gallery.tsx splits the photographs into rows of
+   roughly even summed aspect ratio; within a row each tile grows by its own
+   ratio and keeps that ratio, so every tile in the row is the same height and
+   the row, the last one included, always spans the full width uncropped. */
 .story-gallery {
-  /* A third of the row, less the gap: two landscape photographs (1.5 : 1) always
-     fit side by side, so no tile is stretched wide and cropped. The width
-     mirrors .chapter-body: the viewport less the section padding, capped. */
-  --gallery-row: calc((min(100vw - 2.3rem, 30rem) - .4rem) / 3.1);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: .4rem;
+}
+
+.story-gallery-row {
+  display: flex;
   gap: .4rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.story-gallery::after {
-  flex-grow: 10000;
-  content: "";
-}
-
 .story-gallery-item {
   position: relative;
-  height: var(--gallery-row);
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(216, 174, 85, .38);
-  border-radius: 3px;
-  background: #1c0a10;
+  border-radius: 6px;
+  background: rgba(247, 230, 180, .06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .32);
 }
 
 .story-gallery-item button {
@@ -2833,9 +2963,10 @@ a.replay-button {
   align-items: center;
   justify-content: center;
   gap: .55rem;
-  padding: .55rem 1rem;
-  border: 1px solid rgba(216, 174, 85, .55);
-  background: rgba(247, 230, 180, .06);
+  padding: .55rem 1.2rem;
+  border: 1px solid rgba(247, 230, 180, .4);
+  border-radius: 999px;
+  background: rgba(11, 6, 8, .35);
   color: var(--gold-light);
   cursor: pointer;
   font-family: var(--font-label-stack);
@@ -2849,18 +2980,18 @@ a.replay-button {
 }
 
 .chapter-link:hover {
-  background: rgba(247, 230, 180, .12);
+  background: rgba(247, 230, 180, .1);
 }
 
 .chapter-link-primary {
   border-color: var(--gold-light);
-  background: linear-gradient(135deg, #e4bd63, #b98a3c);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, .3);
+  background: linear-gradient(135deg, #f1d087, #c99a45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 248, 225, .6);
   color: #3a0f16;
 }
 
 .chapter-link-primary:hover {
-  background: linear-gradient(135deg, #e4bd63, #b98a3c);
+  background: linear-gradient(135deg, #f1d087, #c99a45);
   filter: brightness(1.07);
   transform: translateY(-2px);
 }
@@ -3308,6 +3439,10 @@ a.replay-button {
   .event-portrait {
     height: clamp(8.5rem, 22dvh, 11rem);
     margin-bottom: -2rem;
+  }
+
+  .story-chapter .event-portrait {
+    height: min(clamp(9.5rem, 28dvh, 12rem), 82.8vw);
   }
 
   .event-note {

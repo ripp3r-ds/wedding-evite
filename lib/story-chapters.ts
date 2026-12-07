@@ -7,6 +7,10 @@ export const GUEST_PHOTOS_URL = "https://photos.app.goo.gl/L3QsaDzuSLdhKc467";
 // only the vertical value matters and is set to land the faces in the upper
 // half. The landscape heroes show ~58% of their width, so the horizontal value
 // centres the couple and the vertical is left at the top edge.
+//
+// `backdrop` is the photograph tinted behind the chapter while it is on
+// screen. Null uses the hero; set a path from lib/story-photos.ts to use a
+// different one.
 export const chapters = [
   {
     id: "engagement",
@@ -33,6 +37,7 @@ export const chapters = [
       length: "0:44"
     },
     film: "https://photos.app.goo.gl/ECJTC8khDP6JyEr9A",
+    backdrop: null,
     album: "https://photos.app.goo.gl/FEb12hqPH52MpDNA6"
   },
   {
@@ -55,6 +60,7 @@ export const chapters = [
     note: "Kalyani's morning began with turmeric, laughter and a great deal of water.",
     video: null,
     film: "https://photos.app.goo.gl/mEiXSgJYdsLBMzUA7",
+    backdrop: null,
     album: "https://photos.app.goo.gl/6YtsSXzt5Nf15tWx7"
   },
   {
@@ -77,6 +83,7 @@ export const chapters = [
     note: "Rithwik's evening: marigolds, turmeric, and cousins with far too many opinions.",
     video: null,
     film: "https://photos.app.goo.gl/RoZHzK65rfyDxiFt9",
+    backdrop: null,
     album: "https://photos.app.goo.gl/C1tyorsX1PHm7XbG8"
   },
   {
@@ -104,6 +111,7 @@ export const chapters = [
       length: "0:55"
     },
     film: "https://photos.app.goo.gl/pFu5sEvP17jVz9Uw6",
+    backdrop: null,
     album: "https://photos.app.goo.gl/t4rx1iDYX1282VDaA"
   },
   {
@@ -126,6 +134,7 @@ export const chapters = [
     note: "The morning after the wedding, we sat down together for the vratham.",
     video: null,
     film: null,
+    backdrop: null,
     album: "https://photos.app.goo.gl/v5U3RKLvW5A3AzY29"
   },
   {
@@ -148,6 +157,7 @@ export const chapters = [
     note: "The last evening of the celebrations. We got to say hello, and thank you, to everyone who came.",
     video: null,
     film: "https://photos.app.goo.gl/esFdVnDVEkP9LAsK9",
+    backdrop: null,
     album: "https://photos.app.goo.gl/xnuqVBva3uJQbQ997"
   }
 ] as const satisfies readonly ({
@@ -157,13 +167,11 @@ export const chapters = [
 
 export type StoryChapter = (typeof chapters)[number];
 
-// The wishes box and the thank-you note close the story.
+// Every section after the welcome, in order. The wishes box and the thank-you
+// note close the story.
 export const storyStops = [
-  ...chapters.map((chapter) => ({
-    id: chapter.id,
-    label: `NEXT: ${chapter.title.toUpperCase()}`
-  })),
-  { id: "thanks", label: "NEXT: THANK YOU" }
+  ...chapters.map((chapter) => ({ id: chapter.id })),
+  { id: "thanks" }
 ] as const;
 
 export const albumLinks = [

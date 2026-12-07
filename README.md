@@ -16,7 +16,10 @@ Before opening a PR: `npm run lint && npx tsc --noEmit && npm run build`.
 
 ## The wedding story (`/`)
 
-[`app/page.tsx`](./app/page.tsx) is the scroll container and the "next chapter" button.
+[`app/page.tsx`](./app/page.tsx) is the scroll container. After the welcome the story scrolls
+freely, with a thin progress line at the top, over one fixed backdrop
+([`story-backdrop.tsx`](./app/components/story-backdrop.tsx)): the current chapter's photograph,
+tinted in its scene colour, crossfading as the guest moves between chapters.
 The chapters are data in [`lib/story-chapters.ts`](./lib/story-chapters.ts): Engagement,
 Kalyani's Haldi, Rithwik's Haldi, The Wedding, Vratham and Reception, followed by a thank-you
 section with the guest photo upload, a wishes box and every album link.
@@ -30,8 +33,8 @@ section with the guest photo upload, a wishes box and every album link.
   and Vratham (mango leaves, green) are new scenes; Haldi, Wedding and Reception are the
   invitation's own.
 - **Gallery.** [`story-gallery.tsx`](./app/components/story-gallery.tsx) is a justified wall that opens
-  a swipeable lightbox. The row height is a third of the row so two landscape photographs
-  always fit side by side.
+  a swipeable lightbox. Photos are split into rows of even width, so every row, the last one
+  included, fills the column with uncropped tiles.
 - **Films.** The Engagement and Wedding glimpses play inline
   ([`story-video.tsx`](./app/components/story-video.tsx)): `preload="none"`, so nothing downloads until
   the play button is tapped, and the music fades out while a film plays. The long films are

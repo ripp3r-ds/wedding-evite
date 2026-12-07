@@ -1,9 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring
+} from "framer-motion";
 import { WeddingOpening } from "./components/wedding-opening";
 import { MusicToggle, requestMusicStart } from "./components/music-toggle";
+import { StoryBackdrop } from "./components/story-backdrop";
 import { StoryChapterCard } from "./components/story-chapter";
 import { StoryThanks } from "./components/story-thanks";
 import { chapters, storyStops } from "../lib/story-chapters";
@@ -19,23 +26,14 @@ const LAST_STOP_KEY = "wedding-story:last-stop";
 // A portrait from the wedding, held faintly behind the welcome.
 const WELCOME_BACKDROP = "/images/story/wedding/0u7a9104.webp";
 
-// The page background shows briefly during the transition between chapters,
-// so it follows each chapter's scene veil rather than flashing the landing's.
-const hallColors = [
-  "#2b0e12",
-  "#3a0f26",
-  "#3f2906",
-  "#3f2906",
-  "#45101b",
-  "#0f2e2a",
-  "#1a1740",
-  "#2b0e12"
-] as const;
+// The landing's maroon until the story starts, then the night the chapter
+// photographs fade through.
+const LANDING_HALL = "#2b0e12";
+const STORY_HALL = "#0b0608";
 
 function Story({ onReplay }: { onReplay: () => void }) {
   return (
     <main className="story">
-      <div className="story-grain" aria-hidden="true" />
       {chapters.map((chapter) => (
         <StoryChapterCard chapter={chapter} key={chapter.id} />
       ))}
@@ -50,15 +48,18 @@ export default function Home() {
   const [resumeRevealed, setResumeRevealed] = useState(false);
   const [stopIndex, setStopIndex] = useState(-1);
   const [scrolling, setScrolling] = useState(false);
-  const [seenSectionEnds, setSeenSectionEnds] = useState<Set<string>>(
-    () => new Set()
-  );
   const [resumeStop, setResumeStop] = useState<string | null | undefined>(
     undefined
   );
   const [openingKey, setOpeningKey] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ container: scrollerRef });
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001
+  });
   const unlockStory = useCallback(() => {
     setAnnounced(true);
     writeSessionValue(PROGRESS_KEY, "revealed");
@@ -66,17 +67,10 @@ export default function Home() {
   const markOpeningReady = useCallback(() => setOpeningReady(true), []);
   const startMusic = useCallback(() => requestMusicStart(), []);
 
-  const nextStop = storyStops[stopIndex + 1];
-  const hall = hallColors[stopIndex + 1] ?? hallColors[0];
-  const currentStop = stopIndex >= 0 ? storyStops[stopIndex] : undefined;
-  const cueReady =
-    stopIndex < 0
-      ? openingReady
-      : currentStop !== undefined && seenSectionEnds.has(currentStop.id);
-  const progressIndex = Math.min(
-    storyStops.length - 1,
-    Math.max(0, stopIndex + 1)
-  );
+  // Chapters run to several screens each, so a button that jumps a whole
+  // chapter at a time cut the story short. Only the welcome gets one; after
+  // that the story is simply scrolled.
+  const cueReady = stopIndex < 0 && openingReady;
 
   const scrollToStop = useCallback(
     (id: string, behavior?: ScrollBehavior) => {
@@ -132,60 +126,43 @@ export default function Home() {
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => node !== null);
 
-    // Which section the guest is on is tracked by the browser rather than by
-    // measuring on every scroll event, which forced layout several times a
-    // frame while dragging on a phone.
-    const ratios = new Map<string, number>();
+    // The current section is whichever one crosses a thin band across the
+    // middle of the screen. Comparing how much of each section is visible
+    // favoured the shorter ones, since a chapter several screens tall never
+    // shows more than a fraction of itself. Tracked by the browser rather than
+    // measured on every scroll event, which forced layout while dragging.
+    const covering = new Map<string, number>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          ratios.set(entry.target.id, entry.intersectionRatio);
+          covering.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRect.height : 0
+          );
         }
 
-        let bestId = sectionIds[0];
-        let bestRatio = -1;
+        let bestId: string | null = null;
+        let bestCover = 0;
         for (const id of sectionIds) {
-          const ratio = ratios.get(id) ?? 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
+          const cover = covering.get(id) ?? 0;
+          if (cover > bestCover) {
+            bestCover = cover;
             bestId = id;
           }
         }
+        if (bestId === null) return;
 
         const nextIndex = sectionIds.indexOf(bestId) - 1;
         setStopIndex((current) => (current === nextIndex ? current : nextIndex));
       },
       {
         root: scroller,
-        threshold: [0, 0.25, 0.5, 0.75, 1]
+        rootMargin: "-45% 0px -45% 0px",
+        threshold: [0, 0.01, 0.5, 1]
       }
     );
 
     sections.forEach((section) => observer.observe(section));
-
-    const endObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = (entry.target as HTMLElement).dataset.journeyEnd;
-          if (!id) continue;
-          setSeenSectionEnds((current) => {
-            if (current.has(id)) return current;
-            const next = new Set(current);
-            next.add(id);
-            return next;
-          });
-        }
-      },
-      {
-        root: scroller,
-        rootMargin: "0px 0px -72px 0px",
-        threshold: 0.99
-      }
-    );
-    document
-      .querySelectorAll<HTMLElement>("[data-journey-end]")
-      .forEach((marker) => endObserver.observe(marker));
 
     const onScroll = () => {
       setScrolling(true);
@@ -196,7 +173,6 @@ export default function Home() {
     scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
-      endObserver.disconnect();
       scroller.removeEventListener("scroll", onScroll);
       window.clearTimeout(settle);
     };
@@ -226,11 +202,10 @@ export default function Home() {
     if (stop) writeSessionValue(LAST_STOP_KEY, stop);
   }, [announced, resumeStop, stopIndex]);
 
-  function showNextChapter() {
-    const upcoming = storyStops[stopIndex + 1];
-    if (!upcoming) return;
-    setStopIndex((current) => current + 1);
-    window.requestAnimationFrame(() => scrollToStop(upcoming.id));
+  function beginStory() {
+    const first = storyStops[0];
+    setStopIndex(0);
+    window.requestAnimationFrame(() => scrollToStop(first.id));
   }
 
   function replayWelcome() {
@@ -244,7 +219,6 @@ export default function Home() {
     setResumeStop(null);
     setStopIndex(-1);
     setScrolling(false);
-    setSeenSectionEnds(new Set());
     setOpeningKey((current) => current + 1);
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -254,7 +228,13 @@ export default function Home() {
   }
 
   return (
-    <div className="invitation" style={{ backgroundColor: hall }}>
+    <div
+      className="invitation"
+      style={{ backgroundColor: stopIndex < 0 ? LANDING_HALL : STORY_HALL }}
+    >
+      {announced ? (
+        <StoryBackdrop activeIndex={stopIndex} thanksSrc={WELCOME_BACKDROP} />
+      ) : null}
       <div
         aria-label="Our wedding story"
         className="invitation-scroller"
@@ -274,14 +254,17 @@ export default function Home() {
         />
         {announced ? <Story onReplay={replayWelcome} /> : null}
       </div>
+      {announced && stopIndex >= 0 ? (
+        <motion.div
+          aria-hidden="true"
+          className="story-progress"
+          style={{ scaleX: reducedMotion ? scrollYProgress : progress }}
+        />
+      ) : null}
       <AnimatePresence>
-        {announced &&
-          resumeStop === null &&
-          nextStop &&
-          cueReady &&
-          !scrolling && (
+        {announced && resumeStop === null && cueReady && !scrolling && (
           <motion.button
-            aria-label={`Go to ${nextStop.label.slice(6).toLowerCase()}`}
+            aria-label="Begin our story"
             className="journey-next-button sticky-details"
             // Eases in a beat after the guest stops, and gets out of the way
             // quickly the moment they start moving again.
@@ -300,28 +283,14 @@ export default function Home() {
               y: reducedMotion ? 0 : 6,
               transition: { duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }
             }}
-            onClick={showNextChapter}
+            onClick={beginStory}
             type="button"
           >
             <span className="journey-next-plaque">
-              <span className="journey-next-text">{nextStop.label}</span>
+              <span className="journey-next-text">OUR STORY</span>
               <span className="journey-next-chevron" aria-hidden="true">
                 ↓
               </span>
-            </span>
-            <span className="journey-progress" aria-hidden="true">
-              {storyStops.map((stop, index) => (
-                <i
-                  data-state={
-                    index < progressIndex
-                      ? "complete"
-                      : index === progressIndex
-                        ? "current"
-                        : undefined
-                  }
-                  key={stop.id}
-                />
-              ))}
             </span>
           </motion.button>
         )}
