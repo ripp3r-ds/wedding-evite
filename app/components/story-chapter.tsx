@@ -35,23 +35,32 @@ export function ExternalLinkIcon() {
   );
 }
 
+const RISE_EASE = [0.22, 1, 0.36, 1] as const;
+
 export function StoryChapterCard({ chapter }: { chapter: StoryChapter }) {
   const cardRef = useRef<HTMLElement>(null);
   const inView = useInView(cardRef, { amount: 0.15, margin: "5% 0px" });
   const reducedMotion = useReducedMotion();
   const { hero, photos } = storyPhotos[chapter.photoId];
+  // The section itself never fades: an invisible section several screens
+  // tall showed the bare page behind it. Only its opening rises into place.
+  const rise = (delay: number) =>
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, amount: 0.25 },
+          transition: { duration: 0.8, delay, ease: RISE_EASE }
+        };
 
   return (
-    <motion.article
+    <article
       className="event-stop story-chapter"
       data-active={inView ? "true" : "false"}
       data-scene={chapter.scene}
       id={chapter.id}
-      initial={reducedMotion ? false : { opacity: 0, y: 28 }}
       ref={cardRef}
-      transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-      viewport={{ once: true, amount: 0.2 }}
-      whileInView={{ opacity: 1, y: 0 }}
     >
       {/* The wedding carries the strongest Telugu identity of the chapters, so
           it is the only one that gets the muggu behind it. */}
@@ -64,7 +73,7 @@ export function StoryChapterCard({ chapter }: { chapter: StoryChapter }) {
         seed={chapter.id.length + chapter.number.length * 7}
       />
 
-      <div className="event-portrait">
+      <motion.div className="event-portrait" {...rise(0)}>
         <WeddingPortrait
           alt={chapter.heroAlt}
           objectPosition={chapter.heroPosition}
@@ -78,9 +87,9 @@ export function StoryChapterCard({ chapter }: { chapter: StoryChapter }) {
             <DiyaSprite />
           </span>
         ) : null}
-      </div>
+      </motion.div>
 
-      <div className="event-card">
+      <motion.div className="event-card" {...rise(0.12)}>
         <FrameCorners />
 
         <div className="event-card-topline">
@@ -107,7 +116,7 @@ export function StoryChapterCard({ chapter }: { chapter: StoryChapter }) {
         <p className="event-note">{chapter.note}</p>
 
         {chapter.place ? <p className="event-place">{chapter.place}</p> : null}
-      </div>
+      </motion.div>
 
       <div className="chapter-body">
         {chapter.video ? (
@@ -142,12 +151,6 @@ export function StoryChapterCard({ chapter }: { chapter: StoryChapter }) {
           </a>
         </div>
       </div>
-
-      <span
-        aria-hidden="true"
-        className="event-end-marker"
-        data-journey-end={chapter.id}
-      />
-    </motion.article>
+    </article>
   );
 }

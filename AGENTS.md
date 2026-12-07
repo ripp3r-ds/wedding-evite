@@ -27,7 +27,8 @@ when changing it.
 ## Shape of the code
 
 - `app/page.tsx` — the story: scroll container, locked-until-welcome gate, the
-  "next chapter" button. Chapter data lives in `lib/story-chapters.ts`.
+  "Our story" button on the welcome, the fixed backdrop and the reading-progress
+  line. Chapter data lives in `lib/story-chapters.ts`.
 - `app/invitation/page.tsx` — the original invitation (event array, ceremony cards,
   RSVP form, scroll container). Its metadata is in `app/invitation/layout.tsx`.
 - `app/components/wedding-opening.tsx` — the landing act state machine, shared by
@@ -85,10 +86,22 @@ photo at 0.3 opacity behind the date instead of dissolving it.
   matters. Landscape heroes (wedding, vratham, reception) show ~58% of their width,
   so the horizontal value centres the couple and the vertical is irrelevant. Redo the
   numbers when a hero changes.
-- **Gallery rows.** `.story-gallery` is a justified flex wall. `--gallery-row` is
-  `(min(100vw - 2.3rem, 30rem) - .4rem) / 3.1`, which guarantees two landscape photos
-  share a row; a fixed larger height makes them wrap one per row and stretch into wide
-  crops. If the section padding or `.chapter-body` width changes, change it too.
+- **No section-to-section navigation.** Chapters run to several screens, so a
+  button that jumped a chapter at a time skipped most of it. The story is just
+  scrolled; only the welcome has a button. Do not reintroduce scroll snapping.
+- **Backdrops.** Story sections are transparent. `StoryBackdrop` is one fixed
+  layer behind the scroller holding the current chapter's photo (the hero unless
+  the chapter sets `backdrop`), multiplied with a `--tint` per scene and shaded.
+  The current section is the one crossing a band across the middle of the screen,
+  and the photos crossfade over 1.4s, so there are no colour seams. Only the
+  current photo and its neighbours are mounted. **Never fade a whole section in**:
+  a transparent section several screens tall shows the bare page behind it. Animate
+  the portrait, card and tiles instead. The paper grain, laid lines and gold section
+  frame belong to `/invitation` only.
+- **Gallery rows.** `balancedRows` in `story-gallery.tsx` splits the photos, in
+  order, into rows of even summed aspect ratio (target `ROW_RATIO`). Each tile has
+  `flex: ratio 1 0%` and `aspect-ratio: ratio`, so every row, the last included,
+  spans the full width with equal-height, uncropped tiles at any width.
 - **Films.** Only the Engagement and Wedding glimpses are self-hosted (720p, ~5 MB,
   `preload="none"`, poster frame). Anything longer links out to Google Photos. Do not
   commit the 4K originals. Playing a film calls `setMusicDucked(true)`; leaving the

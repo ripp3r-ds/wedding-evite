@@ -1,12 +1,62 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import type { StoryPhoto } from "../../lib/story-photos";
 
 const SWIPE_DISTANCE = 60;
+
+// The summed aspect ratio a row aims for: about two landscapes, a landscape
+// and a portrait, or three to four portraits, which on a phone gives rows
+// roughly 140px tall.
+const ROW_RATIO = 2.5;
+
+// Splits the photographs, in order, into rows whose summed aspect ratios are
+// as even as possible. Every row then fills the width exactly, including the
+// last one, and the result depends only on the photos, so the server and the
+// client agree.
+function balancedRows(ratios: readonly number[]): number[][] {
+  const count = ratios.length;
+  if (count === 0) return [];
+
+  const prefix = [0];
+  for (const ratio of ratios) prefix.push(prefix[prefix.length - 1] + ratio);
+  const total = prefix[count];
+  const rows = Math.min(count, Math.max(1, Math.round(total / ROW_RATIO)));
+  const ideal = total / rows;
+
+  // cost[r][i]: best cost of laying the first i photos into r rows.
+  const cost = Array.from({ length: rows + 1 }, () =>
+    new Array<number>(count + 1).fill(Infinity)
+  );
+  const split = Array.from({ length: rows + 1 }, () =>
+    new Array<number>(count + 1).fill(0)
+  );
+  cost[0][0] = 0;
+  for (let r = 1; r <= rows; r++) {
+    for (let i = r; i <= count; i++) {
+      for (let start = r - 1; start < i; start++) {
+        const sum = prefix[i] - prefix[start];
+        const next = cost[r - 1][start] + (sum - ideal) ** 2;
+        if (next < cost[r][i]) {
+          cost[r][i] = next;
+          split[r][i] = start;
+        }
+      }
+    }
+  }
+
+  const result: number[][] = [];
+  let end = count;
+  for (let r = rows; r >= 1; r--) {
+    const start = split[r][end];
+    result.unshift(Array.from({ length: end - start }, (_, k) => start + k));
+    end = start;
+  }
+  return result;
+}
 
 function Lightbox({
   photos,
@@ -128,36 +178,58 @@ export function StoryGallery({
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const close = useCallback(() => setOpenIndex(null), []);
+  const reducedMotion = useReducedMotion();
+  const ratios = useMemo(
+    () => photos.map((photo) => photo.width / photo.height),
+    [photos]
+  );
+  const rows = useMemo(() => balancedRows(ratios), [ratios]);
 
   return (
     <>
-      <ul aria-label={`${label} photographs`} className="story-gallery">
-        {photos.map((photo, index) => {
-          const ratio = photo.width / photo.height;
+      <div aria-label={`${label} photographs`} className="story-gallery" role="group">
+        {rows.map((row) => (
+          <ul className="story-gallery-row" key={row[0]}>
+            {row.map((index, column) => {
+              const photo = photos[index];
+              const ratio = ratios[index];
 
-          return (
-            <li
-              className="story-gallery-item"
-              key={photo.src}
-              style={{ flexGrow: ratio * 100, flexBasis: `calc(var(--gallery-row) * ${ratio.toFixed(3)})` }}
-            >
-              <button
-                aria-label={`Open photograph ${index + 1} of ${photos.length}`}
-                onClick={() => setOpenIndex(index)}
-                type="button"
-              >
-                <Image
-                  alt=""
-                  fill
-                  loading="lazy"
-                  sizes="(max-width: 640px) 60vw, 280px"
-                  src={photo.src}
-                />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+              return (
+                <motion.li
+                  className="story-gallery-item"
+                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                  key={photo.src}
+                  // Each tile is as wide as its share of the row's summed
+                  // ratio, and the matching aspect ratio gives every tile in
+                  // the row the same height.
+                  style={{ aspectRatio: ratio, flex: `${ratio} 1 0%` }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.6,
+                    delay: reducedMotion ? 0 : column * 0.08,
+                    ease: [0.22, 1, 0.36, 1]
+                  }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                >
+                  <button
+                    aria-label={`Open photograph ${index + 1} of ${photos.length}`}
+                    onClick={() => setOpenIndex(index)}
+                    type="button"
+                  >
+                    <Image
+                      alt=""
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 640px) 70vw, 320px"
+                      src={photo.src}
+                    />
+                  </button>
+                </motion.li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
 
       {openIndex === null ? null : (
         <Lightbox

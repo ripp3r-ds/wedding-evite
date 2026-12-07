@@ -153,16 +153,18 @@ export function StoryThanks({ onReplay }: { onReplay: () => void }) {
   const reducedMotion = useReducedMotion();
 
   return (
-    <motion.section
+    <section
       aria-labelledby="thanks-heading"
       className="rsvp-section event-stop story-thanks"
       id="thanks"
-      initial={reducedMotion ? false : { opacity: 0, y: 28 }}
-      transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-      viewport={{ once: true, amount: 0.12 }}
-      whileInView={{ opacity: 1, y: 0 }}
     >
-      <div className="mandapam">
+      <motion.div
+        className="mandapam"
+        initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+        transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: 0.15 }}
+        whileInView={{ opacity: 1, y: 0 }}
+      >
         <div className="mandap-roof" aria-hidden="true">
           <span />
           <span />
@@ -218,11 +220,11 @@ export function StoryThanks({ onReplay }: { onReplay: () => void }) {
             </ul>
           </section>
         </div>
-      </div>
+      </motion.div>
 
       <footer className="story-footer">
         <OrnamentDivider className="footer-rule" />
-        <p>Rithwik and Kalyani are grateful you were part of their celebration.</p>
+        <p>Thank you for being part of our story.</p>
         <small>RITHWIK &amp; KALYANI &middot; OCTOBER 2026</small>
         <div className="story-footer-links">
           <button className="replay-button" onClick={onReplay} type="button">
@@ -233,6 +235,6 @@ export function StoryThanks({ onReplay }: { onReplay: () => void }) {
           </Link>
         </div>
       </footer>
-    </motion.section>
+    </section>
   );
 }
